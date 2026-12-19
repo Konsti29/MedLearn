@@ -717,8 +717,11 @@ function renderBones() {
       }
       saveState();
       renderBones();
+      
     };
+    fetchWikiImage(b.wiki, card.querySelector(".card-media"));
     grid.appendChild(card);
+  
   });
 }
 
