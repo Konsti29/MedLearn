@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedLearn Atlas – Humanmedizin Lernplattform</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --text: #152033;
+      --muted: #5b6b82;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #e6f6f4;
+      --accent: #2563eb;
+      --border: #d8e1ec;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --text: #eef2ff;
+      --muted: #9aa9c4;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.14);
+      --accent: #60a5fa;
+      --border: #263452;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+    .brand span.sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      display: block;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    nav.tabs button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    nav.tabs button:hover { background: var(--surface-2); color: var(--text); }
+    nav.tabs button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(15,118,110,0.2);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn.primary:hover { background: var(--primary-hover); color: #fff; }
+
+    main {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 0.15rem; }
+    .progress-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.45rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+    input[type="search"], select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input[type="search"] { flex: 1; min-width: 220px; }
+    input[type="search"]:focus, select:focus { border-color: var(--primary); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .card.learned { border-color: var(--success); }
+
+    .card-media {
+      height: 155px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 6px;
+    }
+    .card-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+    .card-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .card-latin { font-size: 0.85rem; color: var(--muted); font-style: italic; margin-top: -0.25rem; }
+
+    .mnemonic {
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      margin-top: 0.25rem;
+    }
+
+    details {
+      margin-top: 0.25rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.84rem;
+      background: var(--surface-2);
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary);
+      user-select: none;
+    }
+    details p { margin-top: 0.35rem; color: var(--text); }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .check-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.32rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .check-btn.done {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    /* Quiz & Flashcard Area */
+    .quiz-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      max-width: 720px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+    .quiz-options {
+      display: grid;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+    .quiz-option {
+      text-align: left;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quiz-option.correct { background: rgba(22,163,74,0.18); border-color: var(--success); color: var(--success); }
+    .quiz-option.wrong { background: rgba(220,38,38,0.15); border-color: var(--danger); color: var(--danger); }
+
+    .flashcard {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      max-width: 580px;
+      margin: 1rem auto;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    /* Notes & Sync */
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+
+    .hidden { display: none !important; }
+    .section-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 0.7rem 0.9rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🩺 MedLearn Atlas <span class="sub">Alle 206 Knochen • Organe • Quiz &amp; Sync</span></span>
+  </div>
+
+  <nav class="tabs">
+    <button class="active" data-tab="bones">Knochen (206)</button>
+    <button data-tab="organs">Organe &amp; Physiologie</button>
+    <button data-tab="quiz">Quiz &amp; Karteikarten</button>
+    <button data-tab="notes">Notizen &amp; Backup</button>
+  </nav>
+
+  <div class="header-actions">
+    <button class="btn" id="themeBtn" title="Hell/Dunkel umschalten">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- Stats -->
+  <section class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Knochen gelernt</div>
+      <div class="stat-value"><span id="statBones">0</span> / 206</div>
+      <div class="progress-track"><div class="progress-fill" id="barBones"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Organe gelernt</div>
+      <div class="stat-value"><span id="statOrgans">0</span> / <span id="statOrgansTotal">0</span></div>
+      <div class="progress-track"><div class="progress-fill" id="barOrgans"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lernpunkte (XP)</div>
+      <div class="stat-value" id="statXP">0 XP</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Profil</div>
+      <div class="stat-value" id="statUser" style="font-size:1rem;">Gast</div>
+    </div>
+  </section>
+
+  <!-- TAB 1: KNOCHEN -->
+  <section id="tab-bones">
+    <p class="section-note">
+      Alle <strong>206 Knochen</strong> des erwachsenen Menschen mit <strong>deutschem Hauptnamen</strong> zuerst, lateinischem Fachbegriff, Merkhilfe und echten Bildern aus Wikimedia Commons (mit SVG-Fallback bei Offline-Nutzung).
+    </p>
+    <div class="toolbar">
+      <input type="search" id="boneSearch" placeholder="Knochen suchen (z. B. Oberschenkel, Femur, Kahnbein)..." />
+      <button class="btn" id="loadImagesBtn">🖼️ Echte Bilder laden</button>
+    </div>
+    <div class="chips" id="boneChips"></div>
+    <div class="grid" id="boneGrid"></div>
+  </section>
+
+  <!-- TAB 2: ORGANE -->
+  <section id="tab-organs" class="hidden">
+    <p class="section-note">
+      Wichtige Organsysteme mit Anatomie, Physiologie, Blutversorgung/Innervation und Klinik-Bezug.
+    </p>
+    <div class="toolbar">
+      <input type="search" id="organSearch" placeholder="Organ suchen (z. B. Herz, Niere, Leber)..." />
+    </div>
+    <div class="grid" id="organGrid"></div>
+  </section>
+
+  <!-- TAB 3: QUIZ & KARTEIKARTEN -->
+  <section id="tab-quiz" class="hidden">
+    <div class="toolbar" style="justify-content:center;">
+      <button class="btn primary" id="modeMcBtn">Multiple-Choice</button>
+      <button class="btn" id="modeCardBtn">Karteikarten</button>
+    </div>
+
+    <div id="mcArea" class="quiz-box">
+      <div style="font-size:0.85rem; color:var(--muted); font-weight:700;" id="mcMeta">Frage</div>
+      <h2 style="margin-top:0.4rem;" id="mcQuestion">Lädt...</h2>
+      <div class="quiz-options" id="mcOptions"></div>
+      <div style="margin-top:1rem; display:flex; justify-content:space-between; align-items:center;">
+        <span id="mcFeedback" style="font-weight:700;"></span>
+        <button class="btn primary" id="mcNextBtn">Nächste Frage →</button>
+      </div>
+    </div>
+
+    <div id="cardArea" class="hidden">
+      <div class="flashcard" id="flashcard">
+        <div style="font-size:0.8rem; color:var(--muted); font-weight:700;" id="fcHint">Klicken zum Umdrehen</div>
+        <div style="font-size:1.5rem; font-weight:800;" id="fcFront">...</div>
+        <div id="fcBack" class="hidden" style="color:var(--primary); font-size:1.05rem;"></div>
+      </div>
+      <div style="text-align:center; display:flex; gap:0.75rem; justify-content:center;">
+        <button class="btn" id="fcPrevBtn">← Vorherige</button>
+        <button class="btn primary" id="fcNextBtn">Nächste →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: NOTIZEN & BACKUP -->
+  <section id="tab-notes" class="hidden">
+    <div class="quiz-box" style="max-width:860px;">
+      <h2>👤 Profil &amp; geräteübergreifendes Backup</h2>
+      <p class="section-note" style="margin-top:0.35rem;">
+        Dein Lernstand wird automatisch im Browser gespeichert. Über Export/Import (.json) kannst du ihn jederzeit zwischen Smartphone, Tablet und PC synchronisieren.
+      </p>
+      <div class="toolbar">
+        <input type="search" id="userNameInput" placeholder="Dein Name / Kürzel (z. B. Anna – Vorklinik)" />
+        <button class="btn primary" id="saveUserBtn">Speichern</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="exportBtn">⬇️ Lernstand exportieren (.json)</button>
+        <label class="btn" style="display:inline-flex; align-items:center;">
+          ⬆️ Backup importieren
+          <input type="file" id="importInput" accept=".json" class="hidden" />
+        </label>
+        <button class="btn" id="resetBtn" style="color:var(--danger);">Zurücksetzen</button>
+      </div>
+
+      <h3 style="margin:1.25rem 0 0.5rem;">📝 Deine eigenen Lernnotizen</h3>
+      <textarea id="notesArea" placeholder="Schreibe hier eigene Eselsbrücken, Prüfungstipps oder Fragen auf..."></textarea>
+      <p id="noteStatus" style="font-size:0.8rem; color:var(--muted); margin-top:0.35rem;"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+// --- DATEN: ALLE 206 KNOCHEN (mit paariger Zählung = exakt 206) ---
+const BONE_GROUPS = [
+  // 1. Schädel (22)
+  { group: "Schädel", de: "Stirnbein", la: "Os frontale", count: 1, wiki: "Frontal_bone", form: "flat", tip: "Bildet Stirn und oberes Augenhöhlendach.", klinik: "Stirnhöhlenentzündung (Sinusitis frontalis)." },
+  { group: "Schädel", de: "Scheitelbein", la: "Os parietale", count: 2, wiki: "Parietal_bone", form: "flat", tip: "Zwei Platten bilden das Schädeldach.", klinik: "Parietale Frakturen können die A. meningea media verletzen." },
+  { group: "Schädel", de: "Schläfenbein", la: "Os temporale", count: 2, wiki: "Temporal_bone", form: "irregular", tip: "Enthält Innen-/Mittelohr im Felsenbein.", klinik: "Felsenbeinfraktur → Gefahr für N. facialis." },
+  { group: "Schädel", de: "Hinterhauptsbein", la: "Os occipitale", count: 1, wiki: "Occipital_bone", form: "flat", tip: "Mit Foramen magnum für das Rückenmark.", klinik: "Gelenkverbindung mit dem 1. Halswirbel (Atlas)." },
+  { group: "Schädel", de: "Keilbein", la: "Os sphenoidale", count: 1, wiki: "Sphenoid_bone", form: "irregular", tip: "Sieht aus wie ein Schmetterling; enthält Sella turcica.", klinik: "Hypophysenadenome können den Türkensattel ausweiten." },
+  { group: "Schädel", de: "Siebbein", la: "Os ethmoidale", count: 1, wiki: "Ethmoid_bone", form: "irregular", tip: "Lamina cribrosa lässt die Riechnerven durch.", klinik: "Frontobasisfraktur → Riechverlust (Anosmie)." },
+  { group: "Schädel", de: "Oberkiefer", la: "Maxilla", count: 2, wiki: "Maxilla", form: "irregular", tip: "Bildet Oberkiefer, Gaumen und Boden der Orbita.", klinik: "Le-Fort-Frakturen bei starkem Mittelgesichtstrauma." },
+  { group: "Schädel", de: "Jochbein", la: "Os zygomaticum", count: 2, wiki: "Zygomatic_bone", form: "irregular", tip: "Bildet den Wangenknochen.", klinik: "Jochbeinfraktur oft mit Doppelbildern." },
+  { group: "Schädel", de: "Nasenbein", la: "Os nasale", count: 2, wiki: "Nasal_bone", form: "flat", tip: "Bildet den oberen knöchernen Nasenrücken.", klinik: "Häufigste Gesichtsfraktur." },
+  { group: "Schädel", de: "Tränenbein", la: "Os lacrimale", count: 2, wiki: "Lacrimal_bone", form: "flat", tip: "Kleinster Gesichtsschädelknochen an der medialen Orbita.", klinik: "Begrenzt die Tränensackgrube." },
+  { group: "Schädel", de: "Gaumenbein", la: "Os palatinum", count: 2, wiki: "Palatine_bone", form: "irregular", tip: "L-förmig; bildet den hinteren harten Gaumen.", klinik: "Beteiligung bei Gaumenspalten." },
+  { group: "Schädel", de: "Untere Nasenmuschel", la: "Concha nasalis inferior", count: 2, wiki: "Inferior_nasal_concha", form: "flat", tip: "Eigenständiger Knochen (obere/mittlere gehören zum Siebbein!).", klinik: "Schleimhautschwellung verengt den Nasengang." },
+  { group: "Schädel", de: "Pflugscharbein", la: "Vomer", count: 1, wiki: "Vomer", form: "flat", tip: "Bildet den unteren hinteren Teil der Nasenscheidewand.", klinik: "Septumdeviation kann die Nasenatmung behindern." },
+  { group: "Schädel", de: "Unterkiefer", la: "Mandibula", count: 1, wiki: "Mandible", form: "irregular", tip: "Einziger beweglicher Schädelknochen.", klinik: "Kiefergelenk (Art. temporomandibularis) kann luxieren." },
+
+  // 2. Gehörknöchelchen (6) + Zungenbein (1)
+  { group: "Gehör & Hals", de: "Hammer", la: "Malleus", count: 2, wiki: "Malleus", form: "short", tip: "Liegt am Trommelfell an (Hammer–Amboss–Steigbügel).", klinik: "Schallweiterleitung im Mittelohr." },
+  { group: "Gehör & Hals", de: "Amboss", la: "Incus", count: 2, wiki: "Incus", form: "short", tip: "Verbindet Hammer und Steigbügel.", klinik: "Luxation führt zu Schallleitungsschwerhörigkeit." },
+  { group: "Gehör & Hals", de: "Steigbügel", la: "Stapes", count: 2, wiki: "Stapes", form: "short", tip: "Kleinster Knochen des Menschen (ca. 3 mm).", klinik: "Otosklerose führt zur Fixierung im ovalen Fenster." },
+  { group: "Gehör & Hals", de: "Zungenbein", la: "Os hyoideum", count: 1, wiki: "Hyoid_bone", form: "irregular", tip: "Hat keine knöcherne Gelenkverbindung zu anderen Knochen.", klinik: "Fraktur ist rechtsmedizinisch bedeutsam." },
+
+  // 3. Wirbelsäule (26)
+  { group: "Wirbelsäule", de: "Halswirbel (C1–C7)", la: "Vertebrae cervicales", count: 7, wiki: "Cervical_vertebrae", form: "vertebra", tip: "Eselsbrücke: 7 Uhr Frühstück (7 Halswirbel). C1 = Atlas, C2 = Axis.", klinik: "Querfortsatzlöcher führen die A. vertebralis." },
+  { group: "Wirbelsäule", de: "Brustwirbel (Th1–Th12)", la: "Vertebrae thoracicae", count: 12, wiki: "Thoracic_vertebrae", form: "vertebra", tip: "Eselsbrücke: 12 Uhr Mittagessen (12 Brustwirbel).", klinik: "Tragen die Gelenkflächen für die Rippen." },
+  { group: "Wirbelsäule", de: "Lendenwirbel (L1–L5)", la: "Vertebrae lumbales", count: 5, wiki: "Lumbar_vertebrae", form: "vertebra", tip: "Eselsbrücke: 5 Uhr Abendessen (5 Lendenwirbel).", klinik: "Häufigster Ort für Bandscheibenvorfälle (L4/L5, L5/S1)." },
+  { group: "Wirbelsäule", de: "Kreuzbein", la: "Os sacrum", count: 1, wiki: "Sacrum", form: "irregular", tip: "Entsteht durch Verschmelzung von 5 Kreuzwirbeln.", klinik: "Verbindet Wirbelsäule über das ISG mit dem Becken." },
+  { group: "Wirbelsäule", de: "Steißbein", la: "Os coccygis", count: 1, wiki: "Coccyx", form: "irregular", tip: "Rudimentärer Rest von 3–5 Steißwirbeln.", klinik: "Prellung bei Sturz auf das Gesäß (Kokzygodynie)." },
+
+  // 4. Brustkorb (25)
+  { group: "Brustkorb", de: "Brustbein", la: "Sternum", count: 1, wiki: "Sternum", form: "flat", tip: "Besteht aus Manubrium, Corpus und Processus xiphoideus.", klinik: "Wichtiger Ort für Knochenmarkspunktion und Reanimation." },
+  { group: "Brustkorb", de: "Rippen (1.–12. Paar)", la: "Costae", count: 24, wiki: "Rib_cage", form: "rib", tip: "7 echte, 3 falsche, 2 freie (fliegende) Rippen pro Seite.", klinik: "Schutz von Herz und Lunge; Rippenfraktur → Pneumothorax-Risiko." },
+
+  // 5. Schultergürtel (4) & Obere Extremität inkl. Hand (60)
+  { group: "Obere Extremität", de: "Schlüsselbein", la: "Clavicula", count: 2, wiki: "Clavicle", form: "long", tip: "S-förmig; einzige knöcherne Verbindung Arm–Rumpf.", klinik: "Häufigste Fraktur beim Sturz auf die Schulter." },
+  { group: "Obere Extremität", de: "Schulterblatt", la: "Scapula", count: 2, wiki: "Scapula", form: "flat", tip: "Dreieckiger platter Knochen mit Spina scapulae.", klinik: "Bietet Ursprung für die Rotatorenmanschette." },
+  { group: "Obere Extremität", de: "Oberarmknochen", la: "Humerus", count: 2, wiki: "Humerus", form: "long", tip: "Im Sulcus n. radialis verläuft der N. radialis.", klinik: "Schaftfraktur → Fallhand durch Radialisschaden." },
+  { group: "Obere Extremität", de: "Elle", la: "Ulna", count: 2, wiki: "Ulna", form: "long", tip: "Liegt medial (Kleinfingerseite); Olecranon bildet Ellbogenspitze.", klinik: "Hauptträger des Ellbogengelenks." },
+  { group: "Obere Extremität", de: "Speiche", la: "Radius", count: 2, wiki: "Radius_(bone)", form: "long", tip: "Liegt lateral (Daumenseite) – merke: Radius zeigt zum Daumen.", klinik: "Distale Radiusfraktur ist die häufigste Fraktur des Menschen." },
+  // Handwurzel (16)
+  { group: "Hand & Finger", de: "Kahnbein (Hand)", la: "Os scaphoideum", count: 2, wiki: "Scaphoid_bone", form: "short", tip: "Merksatz proximal: „Ein Kahn, der fährt im Mondenschein...“", klinik: "Gefahr der Pseudoarthrose/Nekrose bei Fraktur!" },
+  { group: "Hand & Finger", de: "Mondbein", la: "Os lunatum", count: 2, wiki: "Lunate_bone", form: "short", tip: "Zweiter Knochen der proximalen Reihe.", klinik: "Luxation kann den N. medianus im Karpaltunnel komprimieren." },
+  { group: "Hand & Finger", de: "Dreiecksbein", la: "Os triquetrum", count: 2, wiki: "Triquetral_bone", form: "short", tip: "„...im Dreieck um das Erbsenbein.“", klinik: "Liegt ulnar in der proximalen Reihe." },
+  { group: "Hand & Finger", de: "Erbsenbein", la: "Os pisiforme", count: 2, wiki: "Pisiform_bone", form: "sesamoid", tip: "Sesambein in der Sehne des M. flexor carpi ulnaris.", klinik: "Tastbar an der ulnaren Beugeseite." },
+  { group: "Hand & Finger", de: "Großes Vieleckbein", la: "Os trapezium", count: 2, wiki: "Trapezium_(bone)", form: "short", tip: "Merksatz distal: „Vieleck groß, Vieleck klein...“", klinik: "Bildet das Daumensattelgelenk (Rhizarthrose)." },
+  { group: "Hand & Finger", de: "Kleines Vieleckbein", la: "Os trapezoid", count: 2, wiki: "Trapezoid_bone", form: "short", tip: "Zweiter Knochen der distalen Reihe.", klinik: "Stabilisiert den 2. Mittelhandknochen." },
+  { group: "Hand & Finger", de: "Kopfbein", la: "Os capitatum", count: 2, wiki: "Capitate_bone", form: "short", tip: "„...am Kopf, da muss ein Haken sein.“ Größter Handwurzelknochen.", klinik: "Zentrales Rotationszentrum der Hand." },
+  { group: "Hand & Finger", de: "Hakenbein", la: "Os hamatum", count: 2, wiki: "Hamate_bone", form: "short", tip: "Besitzt den tastbaren Hamulus ossis hamati.", klinik: "Begrenzt den Karpaltunnel ulnar." },
+  // Mittelhand (10) & Finger (28)
+  { group: "Hand & Finger", de: "Mittelhandknochen (I–V)", la: "Ossa metacarpi", count: 10, wiki: "Metacarpal_bones", form: "long", tip: "5 Röhrenknochen pro Hand.", klinik: "Boxerfraktur: meist 5. Mittelhandknochen." },
+  { group: "Hand & Finger", de: "Fingergrundglieder (I–V)", la: "Phalanges proximales", count: 10, wiki: "Phalanx_bone", form: "long", tip: "Alle 5 Finger besitzen ein Grundglied.", klinik: "Verbinden sich in den MCP-Gelenken." },
+  { group: "Hand & Finger", de: "Fingermittelglieder (II–V)", la: "Phalanges mediae", count: 8, wiki: "Phalanx_bone", form: "long", tip: "Der Daumen hat KEIN Mittelglied!", klinik: "Fehlt beim Daumen anatomisch." },
+  { group: "Hand & Finger", de: "Fingerendglieder (I–V)", la: "Phalanges distales", count: 10, wiki: "Phalanx_bone", form: "long", tip: "Tragen die Fingerbeeren und Nägel.", klinik: "Ausriss der Strecksehne → Hammerfinger." },
+
+  // 6. Beckengürtel (2) & Untere Extremität inkl. Fuß (60)
+  { group: "Becken & Bein", de: "Hüftbein", la: "Os coxae", count: 2, wiki: "Hip_bone", form: "flat", tip: "Besteht aus Darmbein, Sitzbein und Schambein.", klinik: "Bildet die Hüftpfanne (Acetabulum)." },
+  { group: "Becken & Bein", de: "Oberschenkelknochen", la: "Femur", count: 2, wiki: "Femur", form: "long", tip: "Längster und kräftigster Knochen des Menschen.", klinik: "Schenkelhalsfraktur im Alter sehr häufig." },
+  { group: "Becken & Bein", de: "Kniescheibe", la: "Patella", count: 2, wiki: "Patella", form: "sesamoid", tip: "Größtes Sesambein; eingelagert in die Quadrizepssehne.", klinik: "Verbessert den Hebelarm des Kniestreckers." },
+  { group: "Becken & Bein", de: "Schienbein", la: "Tibia", count: 2, wiki: "Tibia", form: "long", tip: "Trägt das Körpergewicht; liegt medial.", klinik: "Vordere Kante direkt unter der Haut tastbar." },
+  { group: "Becken & Bein", de: "Wadenbein", la: "Fibula", count: 2, wiki: "Fibula", form: "long", tip: "Liegt lateral; bildet den Außenknöchel.", klinik: "Am Wadenbeinköpfchen zieht der N. fibularis communis vorbei." },
+  // Fußwurzel (14)
+  { group: "Fuß & Zehen", de: "Sprungbein", la: "Talus", count: 2, wiki: "Talus_bone", form: "short", tip: "Überträgt das gesamte Körpergewicht auf den Fuß.", klinik: "Keine direkten Muskelansätze." },
+  { group: "Fuß & Zehen", de: "Fersenbein", la: "Calcaneus", count: 2, wiki: "Calcaneus", form: "short", tip: "Größter Fußwurzelknochen; Ansatz der Achillessehne.", klinik: "Fraktur häufig nach Sturz aus großer Höhe." },
+  { group: "Fuß & Zehen", de: "Kahnbein (Fuß)", la: "Os naviculare", count: 2, wiki: "Navicular_bone", form: "short", tip: "Merksatz: „Das Sprungbein und das Fersenbein, die wollten mal zum Kahn hinein...“", klinik: "Stützt das mediale Fußgewölbe." },
+  { group: "Fuß & Zehen", de: "Würfelbein", la: "Os cuboideum", count: 2, wiki: "Cuboid_bone", form: "short", tip: "Liegt lateral vor dem Fersenbein.", klinik: "Bildet das laterale Fußgewölbe." },
+  { group: "Fuß & Zehen", de: "Inneres Keilbein", la: "Os cuneiforme mediale", count: 2, wiki: "Medial_cuneiform_bone", form: "short", tip: "Größtes der drei Keilbeine.", klinik: "Artikuliert mit dem 1. Mittelfußknochen." },
+  { group: "Fuß & Zehen", de: "Mittleres Keilbein", la: "Os cuneiforme intermedium", count: 2, wiki: "Intermediate_cuneiform_bone", form: "short", tip: "Kleinstes der drei Keilbeine.", klinik: "Liegt zwischen innerem und äußerem Keilbein." },
+  { group: "Fuß & Zehen", de: "Äußeres Keilbein", la: "Os cuneiforme laterale", count: 2, wiki: "Lateral_cuneiform_bone", form: "short", tip: "Grenzt lateral an das Würfelbein.", klinik: "Teil der Lisfranc-Gelenklinie." },
+  // Mittelfuß (10) & Zehen (28)
+  { group: "Fuß & Zehen", de: "Mittelfußknochen (I–V)", la: "Ossa metatarsi", count: 10, wiki: "Metatarsal_bones", form: "long", tip: "5 Röhrenknochen pro Fuß.", klinik: "Marschfraktur (Ermüdungsbruch) oft am 2./3. Metatarsale." },
+  { group: "Fuß & Zehen", de: "Zehengrundglieder (I–V)", la: "Phalanges proximales", count: 10, wiki: "Phalanx_bone", form: "long", tip: "Alle 5 Zehen besitzen ein Grundglied.", klinik: "Wichtig beim Abrollvorgang." },
+  { group: "Fuß & Zehen", de: "Zehenmittelglieder (II–V)", la: "Phalanges mediae", count: 8, wiki: "Phalanx_bone", form: "long", tip: "Die Großzehe (Hallux) hat KEIN Mittelglied!", klinik: "Analog zum Daumen an der Hand." },
+  { group: "Fuß & Zehen", de: "Zehenendglieder (I–V)", la: "Phalanges distales", count: 10, wiki: "Phalanx_bone", form: "long", tip: "Tragen die Zehennägel.", klinik: "Klein und kräftig." }
+];
+
+// --- DATEN: ORGANE & PHYSIOLOGIE ---
+const ORGANS = [
+  { id: "heart", de: "Herz", la: "Cor", wiki: "Heart", system: "Herz-Kreislauf", func: "Pumpt ca. 5 L Blut/min (HZV) durch Lungen- und Körperkreislauf.", supply: "Koronararterien (A. coronaria dextra & sinistra); vegetativ: Sympathikus & N. vagus.", klinik: "Herzinfarkt durch Koronarverschluss, Herzinsuffizienz." },
+  { id: "lung", de: "Lunge", la: "Pulmo", wiki: "Lung", system: "Atmung", func: "Gasaustausch (O₂-Aufnahme, CO₂-Abgabe) in ca. 300 Mio. Alveolen.", supply: "Vasa publica (A./V. pulmonalis) & Vasa privata (Rr. bronchiales).", klinik: "Pneumonie, Asthma bronchiale, COPD, Lungenembolie." },
+  { id: "liver", de: "Leber", la: "Hepar", wiki: "Liver", system: "Verdauung & Stoffwechsel", func: "Entgiftung, Gallenproduktion, Glykogen-/Lipidspeicherung, Plasmaproteinsynthese.", supply: "Duale Versorgung: 75 % V. portae, 25 % A. hepatica propria.", klinik: "Leberzirrhose, Hepatitis, Ikterus." },
+  { id: "kidney", de: "Niere", la: "Ren", wiki: "Kidney", system: "Harn & Elektrolyte", func: "Filtration (GFR ~120 ml/min), Wasser-/Säure-Basen-Haushalt, Erythropoetin & Renin.", supply: "A. renalis (ca. 20 % des HZV).", klinik: "Niereninsuffizienz, Nierensteine (Urolithiasis)." },
+  { id: "brain", de: "Gehirn", la: "Encephalon", wiki: "Brain", system: "Nervensystem", func: "Zentrale Steuerung von Motorik, Sensorik, Sprache, Gedächtnis und Homöostase.", supply: "Circulus arteriosus cerebri (Willis) aus A. carotis interna & A. vertebralis.", klinik: "Schlaganfall (Apoplex), Epilepsie." },
+  { id: "stomach", de: "Magen", la: "Gaster", wiki: "Stomach", system: "Verdauung", func: "Nahrungsspeicherung, Salzsäure (HCl), Pepsinogen und Intrinsic Factor (Vit. B12).", supply: "Truncus coeliacus (Aa. gastricae).", klinik: "Gastritis, Ulcus ventriculi." },
+  { id: "spleen", de: "Milz", la: "Splen", wiki: "Spleen", system: "Immunsystem", func: "Abbau alter Erythrozyten, Blutspeicher und Immunabwehr bekapselter Bakterien.", supply: "A. splenica.", klinik: "Milzruptur bei stumpfem Bauchtrauma." },
+  { id: "pancreas", de: "Bauchspeicheldrüse", la: "Pancreas", wiki: "Pancreas", system: "Endokrin & Verdauung", func: "Exokrin: Verdauungsenzyme. Endokrin: Insulin & Glukagon (Langerhans-Inseln).", supply: "Äste aus Truncus coeliacus & A. mesenterica superior.", klinik: "Diabetes mellitus, Pankreatitis." }
+];
+
+// --- SVG FALLBACKS ---
+function boneSvg(form) {
+  const stroke = "#0f766e", fill = "#ccfbf1";
+  const shapes = {
+    long: `<path d="M55 28c0-10 18-10 18 0 0 8-5 12-5 18v52c0 6 5 10 5 18 0 10-18 10-18 0 0-8 5-12 5-18V46c0-6-5-10-5-18z" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`,
+    flat: `<path d="M25 68c8-28 50-42 78-22 14 10 10 42-10 52-24 12-62 4-68-30z" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`,
+    short: `<rect x="42" y="42" width="44" height="44" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`,
+    sesamoid: `<ellipse cx="64" cy="64" rx="22" ry="26" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`,
+    vertebra: `<circle cx="64" cy="70" r="18" fill="${fill}" stroke="${stroke}" stroke-width="4"/><path d="M46 66l-24-12M82 66l24-12M64 52V28" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>`,
+    rib: `<path d="M24 88C28 32 96 28 104 72" fill="none" stroke="${stroke}" stroke-width="10" stroke-linecap="round"/>`,
+    irregular: `<path d="M32 62c0-20 20-32 34-26 14-6 32 8 30 28-2 22-22 30-34 24-16 6-30-6-30-26z" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`
+  };
+  return `<svg viewBox="0 0 128 128" width="110" height="110" aria-hidden="true">${shapes[form] || shapes.irregular}</svg>`;
+}
+
+// --- STATE & STORAGE ---
+const STORAGE_KEY = "medlearn_atlas_state_v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+  user: "Gast",
+  dark: false,
+  xp: 0,
+  learnedBones: [],
+  learnedOrgans: [],
+  notes: ""
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateStats();
+}
+
+// --- RENDER STATS ---
+function updateStats() {
+  let boneCount = 0;
+  BONE_GROUPS.forEach((b, i) => {
+    if (state.learnedBones.includes(i)) boneCount += b.count;
+  });
+  document.getElementById("statBones").textContent = boneCount;
+  document.getElementById("barBones").style.width = `${Math.min(100, (boneCount / 206) * 100)}%`;
+
+  document.getElementById("statOrgans").textContent = state.learnedOrgans.length;
+  document.getElementById("statOrgansTotal").textContent = ORGANS.length;
+  document.getElementById("barOrgans").style.width = `${(state.learnedOrgans.length / ORGANS.length) * 100}%`;
+
+  document.getElementById("statXP").textContent = `${state.xp} XP`;
+  document.getElementById("statUser").textContent = state.user || "Gast";
+}
+
+// --- WIKIMEDIA IMAGE LOADER ---
+async function fetchWikiImage(title, container) {
+  try {
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const imgUrl = data.thumbnail?.source;
+    if (imgUrl) {
+      const img = document.createElement("img");
+      img.src = imgUrl;
+      img.alt = title;
+      img.loading = "lazy";
+      const oldSvg = container.querySelector("svg");
+      if (oldSvg) oldSvg.replaceWith(img);
+    }
+  } catch (e) { /* Fallback SVG bleibt bestehen */ }
+}
+
+// --- RENDER BONES ---
+let activeBoneGroup = "Alle";
+function renderBoneChips() {
+  const groups = ["Alle", ...new Set(BONE_GROUPS.map(b => b.group))];
+  const el = document.getElementById("boneChips");
+  el.innerHTML = groups.map(g => `<button class="chip ${g === activeBoneGroup ? 'active' : ''}" data-g="${g}">${g}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(btn => {
+    btn.onclick = () => { activeBoneGroup = btn.dataset.g; renderBoneChips(); renderBones(); };
+  });
+}
+
+function renderBones() {
+  const q = document.getElementById("boneSearch").value.toLowerCase().trim();
+  const grid = document.getElementById("boneGrid");
+  grid.innerHTML = "";
+  BONE_GROUPS.forEach((b, idx) => {
+    if (activeBoneGroup !== "Alle" && b.group !== activeBoneGroup) return;
+    if (q && !(b.de + " " + b.la + " " + b.group + " " + b.tip).toLowerCase().includes(q)) return;
+    const done = state.learnedBones.includes(idx);
+    const card = document.createElement("article");
+    card.className = `card ${done ? "learned" : ""}`;
+    card.innerHTML = `
+      <div class="card-media" data-wiki="${b.wiki}">
+        <span class="card-badge">${b.group}</span>
+        <span class="card-count">${b.count}×</span>
+        ${boneSvg(b.form)}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${b.de}</div>
+        <div class="card-latin">${b.la}</div>
+        <div class="mnemonic">💡 <strong>Merkhilfe:</strong> ${b.tip}</div>
+        <details><summary>Klinik &amp; Vertiefung</summary><p>${b.klinik}</p></details>
+      </div>
+      <div class="card-footer">
+        <span style="font-size:0.78rem; color:var(--muted);">${b.count === 1 ? "unpaar" : b.count === 2 ? "paarig (li/re)" : b.count + " Knochen"}</span>
+        <button class="check-btn ${done ? "done" : ""}" data-idx="${idx}">${done ? "✓ Gelernt" : "Als gelernt markieren"}</button>
+      </div>
+    `;
+    card.querySelector(".check-btn").onclick = () => {
+      if (state.learnedBones.includes(idx)) {
+        state.learnedBones = state.learnedBones.filter(x => x !== idx);
+      } else {
+        state.learnedBones.push(idx);
+        state.xp += 15;
+      }
+      saveState();
+      renderBones();
+    };
+    grid.appendChild(card);
+  });
+}
+
+// --- RENDER ORGANS ---
+function renderOrgans() {
+  const q = document.getElementById("organSearch").value.toLowerCase().trim();
+  const grid = document.getElementById("organGrid");
+  grid.innerHTML = "";
+  ORGANS.forEach(o => {
+    if (q && !(o.de + " " + o.la + " " + o.system + " " + o.func).toLowerCase().includes(q)) return;
+    const done = state.learnedOrgans.includes(o.id);
+    const card = document.createElement("article");
+    card.className = `card ${done ? "learned" : ""}`;
+    card.innerHTML = `
+      <div class="card-media" data-wiki="${o.wiki}">
+        <span class="card-badge">${o.system}</span>
+        ${boneSvg("irregular")}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${o.de}</div>
+        <div class="card-latin">${o.la}</div>
+        <p style="font-size:0.86rem;"><strong>Funktion:</strong> ${o.func}</p>
+        <details><summary>Versorgung &amp; Klinik</summary><p><strong>Versorgung:</strong> ${o.supply}</p><p><strong>Klinik:</strong> ${o.klinik}</p></details>
+      </div>
+      <div class="card-footer">
+        <span style="font-size:0.78rem; color:var(--muted);">Organ</span>
+        <button class="check-btn ${done ? "done" : ""}" data-id="${o.id}">${done ? "✓ Gelernt" : "Als gelernt markieren"}</button>
+      </div>
+    `;
+    card.querySelector(".check-btn").onclick = () => {
+      if (state.learnedOrgans.includes(o.id)) {
+        state.learnedOrgans = state.learnedOrgans.filter(x => x !== o.id);
+      } else {
+        state.learnedOrgans.push(o.id);
+        state.xp += 25;
+      }
+      saveState();
+      renderOrgans();
+    };
+    fetchWikiImage(o.wiki, card.querySelector(".card-media"));
+    grid.appendChild(card);
+  });
+}
+
+// --- QUIZ ---
+let currentAnswer = null;
+function nextQuestion() {
+  const pool = BONE_GROUPS;
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const options = [target];
+  while (options.length < 4) {
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    if (!options.includes(r)) options.push(r);
+  }
+  options.sort(() => Math.random() - 0.5);
+  currentAnswer = target.la;
+
+  document.getElementById("mcMeta").textContent = `Bereich: ${target.group}`;
+  document.getElementById("mcQuestion").textContent = `Wie lautet der lateinische Fachbegriff für „${target.de}“?`;
+  document.getElementById("mcFeedback").textContent = "";
+  const box = document.getElementById("mcOptions");
+  box.innerHTML = "";
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "quiz-option";
+    btn.textContent = opt.la;
+    btn.onclick = () => {
+      box.querySelectorAll("button").forEach(b => b.disabled = true);
+      if (opt.la === currentAnswer) {
+        btn.classList.add("correct");
+        document.getElementById("mcFeedback").textContent = "✅ Richtig! +20 XP";
+        state.xp += 20;
+        saveState();
+      } else {
+        btn.classList.add("wrong");
+        document.getElementById("mcFeedback").textContent = `❌ Richtig wäre: ${currentAnswer}`;
+      }
+    };
+    box.appendChild(btn);
+  });
+}
+
+// --- FLASHCARDS ---
+let fcIndex = 0;
+function renderFlashcard() {
+  const b = BONE_GROUPS[fcIndex % BONE_GROUPS.length];
+  document.getElementById("fcFront").textContent = b.de;
+  document.getElementById("fcBack").innerHTML = `<strong>${b.la}</strong><br><span style="font-size:0.9rem; color:var(--muted);">${b.tip}</span>`;
+  document.getElementById("fcBack").classList.add("hidden");
+  document.getElementById("fcHint").textContent = `Karte ${fcIndex + 1} von ${BONE_GROUPS.length} – Klicken zum Umdrehen`;
+}
+
+// --- EVENTS ---
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["bones","organs","quiz","notes"].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== btn.dataset.tab);
+    });
+  };
+});
+
+document.getElementById("themeBtn").onclick = () => {
+  state.dark = !state.dark;
+  document.body.classList.toggle("dark", state.dark);
+  document.getElementById("themeBtn").textContent = state.dark ? "☀️" : "🌙";
+  saveState();
+};
+
+document.getElementById("boneSearch").oninput = renderBones;
+document.getElementById("organSearch").oninput = renderOrgans;
+document.getElementById("loadImagesBtn").onclick = () => {
+  document.querySelectorAll("#boneGrid .card-media").forEach(el => fetchWikiImage(el.dataset.wiki, el));
+};
+
+document.getElementById("mcNextBtn").onclick = nextQuestion;
+document.getElementById("modeMcBtn").onclick = () => {
+  document.getElementById("mcArea").classList.remove("hidden");
+  document.getElementById("cardArea").classList.add("hidden");
+};
+document.getElementById("modeCardBtn").onclick = () => {
+  document.getElementById("mcArea").classList.add("hidden");
+  document.getElementById("cardArea").classList.remove("hidden");
+  renderFlashcard();
+};
+document.getElementById("flashcard").onclick = () => document.getElementById("fcBack").classList.toggle("hidden");
+document.getElementById("fcNextBtn").onclick = () => { fcIndex = (fcIndex + 1) % BONE_GROUPS.length; renderFlashcard(); };
+document.getElementById("fcPrevBtn").onclick = () => { fcIndex = (fcIndex - 1 + BONE_GROUPS.length) % BONE_GROUPS.length; renderFlashcard(); };
+
+document.getElementById("saveUserBtn").onclick = () => {
+  state.user = document.getElementById("userNameInput").value.trim() || "Gast";
+  saveState();
+};
+document.getElementById("notesArea").value = state.notes || "";
+document.getElementById("notesArea").oninput = (e) => {
+  state.notes = e.target.value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  document.getElementById("noteStatus").textContent = "Automatisch gespeichert.";
+};
+
+document.getElementById("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "medlearn-backup.json";
+  a.click();
+};
+document.getElementById("importInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = JSON.parse(reader.result);
+      saveState();
+      renderBones();
+      renderOrgans();
+      document.getElementById("notesArea").value = state.notes || "";
+      alert("Backup erfolgreich geladen!");
+    } catch { alert("Ungültige Backup-Datei."); }
+  };
+  reader.readAsText(file);
+};
+document.getElementById("resetBtn").onclick = () => {
+  if (confirm("Wirklich den gesamten Lernstand zurücksetzen?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+};
+
+// --- INIT ---
+if (state.dark) {
+  document.body.classList.add("dark");
+  document.getElementById("themeBtn").textContent = "☀️";
+}
+document.getElementById("userNameInput").value = state.user || "Gast";
+renderBoneChips();
+renderBones();
+renderOrgans();
+nextQuestion();
+updateStats();
+</script>
+</body>
+</html>
